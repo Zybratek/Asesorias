@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bloque – Sistemas de Ecuaciones por Determinantes</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1208;
+    --paper: #faf6ee;
+    --cream: #f2ead8;
+    --accent: #c0392b;
+    --gold: #b5860d;
+    --soft: #7a6a52;
+    --correct: #2e7d32;
+    --wrong: #c0392b;
+    --highlight: #fff3cd;
+    --purple: #5b3fa0;
+    --purple-light: #f0ebff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Serif 4', Georgia, serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 28px 40px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.04) 40px),
+                repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.04) 40px);
+  }
+  header .badge {
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 8px; position: relative;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(22px, 4vw, 34px);
+    line-height: 1.2; position: relative;
+  }
+  header p {
+    margin-top: 8px; font-size: 14px; color: #ccc; position: relative;
+  }
+
+  /* PROGRESS */
+  .progress-bar-wrap {
+    background: var(--cream); border-bottom: 1px solid #ddd;
+    padding: 14px 40px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .progress-track {
+    flex: 1; height: 6px; background: #ddd; border-radius: 3px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: var(--accent); border-radius: 3px;
+    transition: width 0.5s ease; width: 0%;
+  }
+  .progress-label { font-size: 13px; color: var(--soft); white-space: nowrap; }
+
+  /* MAIN */
+  main { max-width: 860px; margin: 0 auto; padding: 36px 24px 80px; }
+
+  /* SECTION HEADER */
+  .section-header {
+    background: var(--ink); color: var(--paper);
+    padding: 12px 20px; border-radius: 4px 4px 0 0;
+    font-family: 'Playfair Display', serif;
+    font-size: 15px; letter-spacing: 0.5px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-header .num {
+    background: var(--accent); color: white;
+    width: 26px; height: 26px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; flex-shrink: 0;
+  }
+
+  /* TEXT BOX */
+  .text-box {
+    background: white; border: 1px solid #ddd; border-top: none;
+    padding: 24px 28px; border-radius: 0 0 4px 4px;
+    margin-bottom: 28px;
+    line-height: 1.85; font-size: 15px;
+  }
+  .text-box .label {
+    font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--gold); font-weight: 600; margin-bottom: 10px;
+    display: block;
+  }
+  .text-box p { margin-bottom: 10px; }
+  .text-box p:last-child { margin-bottom: 0; }
+  .text-box strong { color: var(--accent); }
+
+  /* FORMULA BOX */
+  .formula-box {
+    background: #f5f0ff; border: 1px solid #c8b8f0; border-top: none;
+    padding: 20px 28px; border-radius: 0 0 4px 4px;
+    margin-bottom: 28px;
+    font-family: Georgia, serif;
+  }
+  .formula-box .label {
+    font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--purple); font-weight: 600; margin-bottom: 12px;
+    display: block;
+  }
+  .formula-line {
+    font-size: 16px; line-height: 2.2; color: #2d1a6e;
+    letter-spacing: 0.5px;
+  }
+  .formula-line .var { color: var(--accent); font-style: italic; }
+  .formula-line .det { color: var(--purple); font-weight: 600; }
+
+  /* QUESTION */
+  .question-card {
+    background: white; border: 1px solid #e0d8cc;
+    border-radius: 6px; padding: 24px 28px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    transition: box-shadow 0.2s;
+  }
+  .question-card.answered { background: #fefefe; }
+
+  .q-number {
+    font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--soft); margin-bottom: 8px; display: block;
+  }
+  .q-text {
+    font-size: 15.5px; line-height: 1.6; font-weight: 600;
+    margin-bottom: 18px; color: var(--ink);
+  }
+
+  /* OPTIONS */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 16px; border: 1.5px solid #ddd;
+    border-radius: 5px; cursor: pointer;
+    transition: all 0.18s; background: var(--paper);
+    font-size: 14.5px; line-height: 1.5;
+  }
+  .option:hover:not(.disabled) { border-color: var(--accent); background: #fff5f5; }
+  .option .letter {
+    font-weight: 700; color: var(--soft);
+    min-width: 22px; font-size: 13px; margin-top: 1px;
+  }
+  .option.correct { border-color: var(--correct); background: #e8f5e9; }
+  .option.correct .letter { color: var(--correct); }
+  .option.wrong { border-color: var(--wrong); background: #ffebee; }
+  .option.wrong .letter { color: var(--wrong); }
+  .option.disabled { cursor: default; }
+
+  /* FEEDBACK */
+  .feedback {
+    margin-top: 14px; padding: 12px 16px; border-radius: 5px;
+    font-size: 14px; line-height: 1.6; display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: #e8f5e9; border-left: 4px solid var(--correct); color: #1b5e20; }
+  .feedback.fail { background: #ffebee; border-left: 4px solid var(--wrong); color: #7f0000; }
+  .feedback strong { display: block; margin-bottom: 4px; }
+
+  /* CONCEPT BOX */
+  .concept-box {
+    background: var(--highlight); border: 1px solid #f0c040;
+    border-radius: 6px; padding: 18px 22px; margin: 28px 0;
+  }
+  .concept-box .ct {
+    font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 8px; display: block; font-weight: 600;
+  }
+  .concept-box p { font-size: 14px; line-height: 1.7; }
+  .concept-box p strong { color: var(--purple); }
+
+  /* PURPLE CONCEPT */
+  .concept-purple {
+    background: var(--purple-light); border: 1px solid #c8b8f0;
+    border-radius: 6px; padding: 18px 22px; margin: 28px 0;
+  }
+  .concept-purple .ct {
+    font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--purple); margin-bottom: 8px; display: block; font-weight: 600;
+  }
+  .concept-purple p { font-size: 14px; line-height: 1.7; }
+  .concept-purple p strong { color: var(--purple); }
+
+  /* DIVIDER */
+  .topic-divider {
+    border: none; border-top: 2px solid var(--ink);
+    margin: 44px 0 32px; opacity: 0.08;
+  }
+  .topic-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 13px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--soft); margin-bottom: 20px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .topic-title::after {
+    content: ''; flex: 1; height: 1px; background: #ddd;
+  }
+
+  /* STEPS */
+  .steps-list { list-style: none; padding: 0; margin: 12px 0 0; }
+  .steps-list li {
+    display: flex; gap: 12px; align-items: flex-start;
+    font-size: 14px; line-height: 1.65; margin-bottom: 10px; color: #333;
+  }
+  .steps-list li .snum {
+    min-width: 24px; height: 24px; border-radius: 50%;
+    background: var(--accent); color: white;
+    font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 1px;
+  }
+
+  /* SCORE */
+  #score-panel {
+    display: none;
+    background: var(--ink); color: var(--paper);
+    border-radius: 8px; padding: 40px; text-align: center;
+    margin-top: 40px;
+  }
+  #score-panel h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px; margin-bottom: 8px;
+  }
+  #score-panel .big-score {
+    font-size: 72px; font-weight: 900; color: var(--gold);
+    line-height: 1; margin: 20px 0;
+    font-family: 'Playfair Display', serif;
+  }
+  #score-panel p { color: #ccc; font-size: 15px; margin-bottom: 6px; }
+  #score-panel .msg { font-size: 18px; color: white; margin: 16px 0 28px; }
+
+  .btn-restart {
+    background: var(--accent); color: white;
+    border: none; padding: 14px 36px; border-radius: 4px;
+    font-size: 15px; cursor: pointer; font-family: inherit;
+    letter-spacing: 1px; transition: background 0.2s;
+  }
+  .btn-restart:hover { background: #a93226; }
+
+  /* SUBMIT */
+  #submit-area { text-align: center; margin-top: 40px; display: none; }
+  .btn-submit {
+    background: var(--ink); color: var(--paper);
+    border: none; padding: 16px 48px; border-radius: 4px;
+    font-size: 16px; cursor: pointer; font-family: inherit;
+    letter-spacing: 1px; transition: background 0.2s;
+  }
+  .btn-submit:hover { background: #333; }
+
+  @media(max-width:600px){
+    header { padding: 20px; }
+    main { padding: 20px 14px 60px; }
+    .text-box, .question-card, .formula-box { padding: 18px; }
+    .progress-bar-wrap { padding: 12px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">Matemáticas UNAM</div>
+  <h1>Sistemas de Ecuaciones por Determinantes</h1>
+  <p>Clase práctica estilo examen · Regla de Cramer · 10 reactivos de opción múltiple</p>
+  <br>
+  <div class="badge"></div>
+</header>
+
+<div class="progress-bar-wrap">
+  <span class="progress-label">Progreso</span>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <span class="progress-label" id="progressText">0 / 10</span>
+</div>
+
+<main>
+
+  <!-- ─── TEMA 1 ─── -->
+  <div class="topic-title">Tema 1 · Determinante de una matriz 2×2</div>
+
+  <div class="section-header"><span class="num">A</span> Lee y comprende el concepto central:</div>
+  <div class="text-box">
+    <span class="label">Definición</span>
+    <p>Un <strong>sistema de ecuaciones 2×2</strong> tiene la forma:</p>
+    <p>&nbsp;&nbsp;&nbsp;a₁x + b₁y = c₁<br>&nbsp;&nbsp;&nbsp;a₂x + b₂y = c₂</p>
+    <p>La <strong>Regla de Cramer</strong> resuelve este sistema usando <strong>determinantes</strong>. El determinante de una matriz 2×2 se calcula como:</p>
+    <p><strong>|a₁ b₁|</strong> = a₁·b₂ − b₁·a₂<br><strong>|a₂ b₂|</strong></p>
+    <p>Es decir: producto de la diagonal principal <strong>menos</strong> producto de la diagonal secundaria.</p>
+  </div>
+
+  <div class="concept-box">
+    <span class="ct">💡 Recuerda — Los tres determinantes de Cramer</span>
+    <p>
+      <strong>D</strong> = determinante de los coeficientes (a₁, b₁, a₂, b₂).<br>
+      <strong>Dx</strong> = se sustituye la columna de <em>x</em> por los términos independientes (c₁, c₂).<br>
+      <strong>Dy</strong> = se sustituye la columna de <em>y</em> por los términos independientes (c₁, c₂).<br><br>
+      Entonces: &nbsp; <strong>x = Dx / D</strong> &nbsp;&nbsp; y &nbsp;&nbsp; <strong>y = Dy / D</strong>
+    </p>
+  </div>
+
+  <div class="question-card" id="q1">
+    <span class="q-number">Reactivo 1 de 10</span>
+    <p class="q-text">¿Cuál es el valor del determinante de la siguiente matriz?
+    <br><br>&nbsp;&nbsp; | 3 &nbsp; 1 |<br>&nbsp;&nbsp; | 2 &nbsp; 4 |</p>
+    <div class="options">
+      <div class="option" onclick="answer(1,'A')"><span class="letter">A)</span> 10</div>
+      <div class="option" onclick="answer(1,'B')"><span class="letter">B)</span> 14</div>
+      <div class="option" onclick="answer(1,'C')"><span class="letter">C)</span> 8</div>
+      <div class="option" onclick="answer(1,'D')"><span class="letter">D)</span> 6</div>
+    </div>
+    <div class="feedback" id="fb1"></div>
+  </div>
+
+  <div class="question-card" id="q2">
+    <span class="q-number">Reactivo 2 de 10</span>
+    <p class="q-text">Calcula el determinante D del siguiente sistema:<br><br>
+    &nbsp;&nbsp; 2x + 5y = 11<br>
+    &nbsp;&nbsp; x + 3y = 6</p>
+    <div class="options">
+      <div class="option" onclick="answer(2,'A')"><span class="letter">A)</span> 1</div>
+      <div class="option" onclick="answer(2,'B')"><span class="letter">B)</span> 7</div>
+      <div class="option" onclick="answer(2,'C')"><span class="letter">C)</span> −1</div>
+      <div class="option" onclick="answer(2,'D')"><span class="letter">D)</span> 11</div>
+    </div>
+    <div class="feedback" id="fb2"></div>
+  </div>
+
+  <hr class="topic-divider">
+
+  <!-- ─── TEMA 2 ─── -->
+  <div class="topic-title">Tema 2 · Construcción de Dx y Dy</div>
+
+  <div class="section-header"><span class="num">B</span> Observa cómo se construyen los determinantes Dx y Dy:</div>
+  <div class="text-box">
+    <span class="label">Sistema de referencia</span>
+    <p>Sistema: &nbsp; 4x + 3y = 10 &nbsp;&nbsp;&nbsp; / &nbsp;&nbsp;&nbsp; 2x + y = 4</p>
+    <p>
+      <strong>D</strong> &nbsp;= | 4 &nbsp; 3 | = (4)(1) − (3)(2) = 4 − 6 = <strong>−2</strong><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| 2 &nbsp; 1 |
+    </p>
+    <p>
+      <strong>Dx</strong> = | 10 &nbsp; 3 | = (10)(1) − (3)(4) = 10 − 12 = <strong>−2</strong><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| 4 &nbsp;&nbsp; 1 | &nbsp; ← se reemplaza la columna de x con los términos independientes
+    </p>
+    <p>
+      <strong>Dy</strong> = | 4 &nbsp; 10 | = (4)(4) − (10)(2) = 16 − 20 = <strong>−4</strong><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| 2 &nbsp;&nbsp; 4 | &nbsp; ← se reemplaza la columna de y con los términos independientes
+    </p>
+    <p>Solución: &nbsp; x = −2 / −2 = <strong>1</strong> &nbsp;&nbsp; y = −4 / −2 = <strong>2</strong></p>
+  </div>
+
+  <div class="concept-purple">
+    <span class="ct">📐 Clave para no confundirse</span>
+    <p>Para <strong>Dx</strong>: los términos independientes (c₁ y c₂) van en la <strong>primera columna</strong> (donde estaba x).<br>
+    Para <strong>Dy</strong>: los términos independientes (c₁ y c₂) van en la <strong>segunda columna</strong> (donde estaba y).<br>
+    Los coeficientes de la otra variable se mantienen igual.</p>
+  </div>
+
+  <div class="question-card" id="q3">
+    <span class="q-number">Reactivo 3 de 10</span>
+    <p class="q-text">Para el sistema: 3x + 2y = 8 &nbsp;/&nbsp; x + 4y = 6, ¿cómo se construye correctamente la matriz para calcular <strong>Dx</strong>?</p>
+    <div class="options">
+      <div class="option" onclick="answer(3,'A')"><span class="letter">A)</span> | 3 &nbsp; 2 | / | 1 &nbsp; 4 |</div>
+      <div class="option" onclick="answer(3,'B')"><span class="letter">B)</span> | 8 &nbsp; 2 | / | 6 &nbsp; 4 |</div>
+      <div class="option" onclick="answer(3,'C')"><span class="letter">C)</span> | 3 &nbsp; 8 | / | 1 &nbsp; 6 |</div>
+      <div class="option" onclick="answer(3,'D')"><span class="letter">D)</span> | 8 &nbsp; 6 | / | 2 &nbsp; 4 |</div>
+    </div>
+    <div class="feedback" id="fb3"></div>
+  </div>
+
+  <div class="question-card" id="q4">
+    <span class="q-number">Reactivo 4 de 10</span>
+    <p class="q-text">En el mismo sistema (3x + 2y = 8 &nbsp;/&nbsp; x + 4y = 6), ¿cuánto vale Dy?</p>
+    <div class="options">
+      <div class="option" onclick="answer(4,'A')"><span class="letter">A)</span> 10</div>
+      <div class="option" onclick="answer(4,'B')"><span class="letter">B)</span> 14</div>
+      <div class="option" onclick="answer(4,'C')"><span class="letter">C)</span> −10</div>
+      <div class="option" onclick="answer(4,'D')"><span class="letter">D)</span> 18</div>
+    </div>
+    <div class="feedback" id="fb4"></div>
+  </div>
+
+  <hr class="topic-divider">
+
+  <!-- ─── TEMA 3 ─── -->
+  <div class="topic-title">Tema 3 · Resolución completa de un sistema</div>
+
+  <div class="section-header"><span class="num">C</span> Aplica la Regla de Cramer completa:</div>
+  <div class="text-box">
+    <span class="label">Procedimiento — pasos</span>
+    <ul class="steps-list">
+      <li><span class="snum">1</span> Identifica los coeficientes: a₁, b₁, c₁ y a₂, b₂, c₂.</li>
+      <li><span class="snum">2</span> Calcula el determinante principal <strong>D = a₁b₂ − b₁a₂</strong>.</li>
+      <li><span class="snum">3</span> Si D = 0, el sistema no tiene solución única (incompatible o indeterminado).</li>
+      <li><span class="snum">4</span> Calcula <strong>Dx = c₁b₂ − b₁c₂</strong> y <strong>Dy = a₁c₂ − c₁a₂</strong>.</li>
+      <li><span class="snum">5</span> Obtén las soluciones: <strong>x = Dx/D</strong> y <strong>y = Dy/D</strong>.</li>
+      <li><span class="snum">6</span> Verifica sustituyendo en ambas ecuaciones originales.</li>
+    </ul>
+  </div>
+
+  <div class="concept-box">
+    <span class="ct">💡 Recuerda</span>
+    <p>Si el <strong>determinante D = 0</strong>, la Regla de Cramer no se puede aplicar. Significa que las ecuaciones son <strong>paralelas</strong> (sin solución) o la misma recta (infinitas soluciones). Para distinguirlo, revisa si Dx y Dy también son cero.</p>
+  </div>
+
+  <div class="question-card" id="q5">
+    <span class="q-number">Reactivo 5 de 10</span>
+    <p class="q-text">Resuelve el sistema usando la Regla de Cramer:<br><br>
+    &nbsp;&nbsp; 2x + 3y = 8<br>
+    &nbsp;&nbsp; x + 2y = 5<br><br>
+    ¿Cuál es el valor de x?</p>
+    <div class="options">
+      <div class="option" onclick="answer(5,'A')"><span class="letter">A)</span> x = 3</div>
+      <div class="option" onclick="answer(5,'B')"><span class="letter">B)</span> x = 1</div>
+      <div class="option" onclick="answer(5,'C')"><span class="letter">C)</span> x = 2</div>
+      <div class="option" onclick="answer(5,'D')"><span class="letter">D)</span> x = 4</div>
+    </div>
+    <div class="feedback" id="fb5"></div>
+  </div>
+
+  <div class="question-card" id="q6">
+    <span class="q-number">Reactivo 6 de 10</span>
+    <p class="q-text">Para el mismo sistema (2x + 3y = 8 &nbsp;/&nbsp; x + 2y = 5), ¿cuánto vale y?</p>
+    <div class="options">
+      <div class="option" onclick="answer(6,'A')"><span class="letter">A)</span> y = 3</div>
+      <div class="option" onclick="answer(6,'B')"><span class="letter">B)</span> y = 1</div>
+      <div class="option" onclick="answer(6,'C')"><span class="letter">C)</span> y = 2</div>
+      <div class="option" onclick="answer(6,'D')"><span class="letter">D)</span> y = 4</div>
+    </div>
+    <div class="feedback" id="fb6"></div>
+  </div>
+
+  <hr class="topic-divider">
+
+  <!-- ─── TEMA 4 ─── -->
+  <div class="topic-title">Tema 4 · Casos especiales y coeficientes negativos</div>
+
+  <div class="section-header"><span class="num">D</span> Analiza los siguientes sistemas y responde:</div>
+  <div class="text-box">
+    <span class="label">Sistema con negativos</span>
+    <p>Sistema A: &nbsp; 3x − 2y = 7 &nbsp;&nbsp; / &nbsp;&nbsp; −x + 4y = 1</p>
+    <p>D = (3)(4) − (−2)(−1) = 12 − 2 = <strong>10</strong></p>
+    <p>Dx = (7)(4) − (−2)(1) = 28 + 2 = <strong>30</strong></p>
+    <p>Dy = (3)(1) − (7)(−1) = 3 + 7 = <strong>10</strong></p>
+    <p>Solución: x = 30/10 = <strong>3</strong> &nbsp;&nbsp; y = 10/10 = <strong>1</strong></p>
+  </div>
+  <div class="text-box">
+    <span class="label">Sistema incompatible (D = 0)</span>
+    <p>Sistema B: &nbsp; 2x + 4y = 6 &nbsp;&nbsp; / &nbsp;&nbsp; x + 2y = 5</p>
+    <p>D = (2)(2) − (4)(1) = 4 − 4 = <strong>0</strong></p>
+    <p>Como D = 0, el sistema <strong>no tiene solución única</strong>. Las ecuaciones representan rectas paralelas.</p>
+  </div>
+
+  <div class="question-card" id="q7">
+    <span class="q-number">Reactivo 7 de 10</span>
+    <p class="q-text">Resuelve con Cramer: &nbsp; 5x − y = 9 &nbsp;/&nbsp; 2x + 3y = 4. ¿Cuánto vale x?</p>
+    <div class="options">
+      <div class="option" onclick="answer(7,'A')"><span class="letter">A)</span> x = 2</div>
+      <div class="option" onclick="answer(7,'B')"><span class="letter">B)</span> x = 1</div>
+      <div class="option" onclick="answer(7,'C')"><span class="letter">C)</span> x = 3</div>
+      <div class="option" onclick="answer(7,'D')"><span class="letter">D)</span> x = −1</div>
+    </div>
+    <div class="feedback" id="fb7"></div>
+  </div>
+
+  <div class="question-card" id="q8">
+    <span class="q-number">Reactivo 8 de 10</span>
+    <p class="q-text">En el sistema: 4x + 8y = 12 &nbsp;/&nbsp; x + 2y = 3, se calcula D = 0. ¿Qué significa esto?</p>
+    <div class="options">
+      <div class="option" onclick="answer(8,'A')"><span class="letter">A)</span> Que x = 0 y y = 0</div>
+      <div class="option" onclick="answer(8,'B')"><span class="letter">B)</span> Que el sistema tiene infinitas soluciones o ninguna, no se puede aplicar Cramer directamente</div>
+      <div class="option" onclick="answer(8,'C')"><span class="letter">C)</span> Que hay un error en los coeficientes</div>
+      <div class="option" onclick="answer(8,'D')"><span class="letter">D)</span> Que x e y son iguales</div>
+    </div>
+    <div class="feedback" id="fb8"></div>
+  </div>
+
+  <hr class="topic-divider">
+
+  <!-- ─── TEMA 5 ─── -->
+  <div class="topic-title">Tema 5 · Aplicación e interpretación</div>
+
+  <div class="section-header"><span class="num">E</span> Resuelve el siguiente problema de aplicación:</div>
+  <div class="text-box">
+    <span class="label">Problema de aplicación</span>
+    <p>Una tienda vende camisas y pantalones. El lunes vendió <strong>2 camisas y 3 pantalones</strong> recaudando <strong>$850</strong>. El martes vendió <strong>1 camisa y 2 pantalones</strong> recaudando <strong>$500</strong>.</p>
+    <p>Sea <em>x</em> = precio de una camisa y <em>y</em> = precio de un pantalón.</p>
+    <p>El sistema es: &nbsp; 2x + 3y = 850 &nbsp;&nbsp; / &nbsp;&nbsp; x + 2y = 500</p>
+    <p>D = (2)(2) − (3)(1) = 4 − 3 = <strong>1</strong><br>
+    Dx = (850)(2) − (3)(500) = 1700 − 1500 = <strong>200</strong><br>
+    Dy = (2)(500) − (850)(1) = 1000 − 850 = <strong>150</strong></p>
+  </div>
+
+  <div class="question-card" id="q9">
+    <span class="q-number">Reactivo 9 de 10</span>
+    <p class="q-text">Con base en el problema anterior, ¿cuál es el precio de una camisa?</p>
+    <div class="options">
+      <div class="option" onclick="answer(9,'A')"><span class="letter">A)</span> $150</div>
+      <div class="option" onclick="answer(9,'B')"><span class="letter">B)</span> $200</div>
+      <div class="option" onclick="answer(9,'C')"><span class="letter">C)</span> $250</div>
+      <div class="option" onclick="answer(9,'D')"><span class="letter">D)</span> $300</div>
+    </div>
+    <div class="feedback" id="fb9"></div>
+  </div>
+
+  <div class="question-card" id="q10">
+    <span class="q-number">Reactivo 10 de 10</span>
+    <p class="q-text">¿Cuál de los siguientes pasos describe correctamente cómo verificar la solución x = 2, y = 3 en el sistema 3x + y = 9 &nbsp;/&nbsp; x − y = −1?</p>
+    <div class="options">
+      <div class="option" onclick="answer(10,'A')"><span class="letter">A)</span> Calcular nuevamente D, Dx y Dy con los mismos valores</div>
+      <div class="option" onclick="answer(10,'B')"><span class="letter">B)</span> Sustituir x = 2 y y = 3 en ambas ecuaciones originales y comprobar que se cumplan</div>
+      <div class="option" onclick="answer(10,'C')"><span class="letter">C)</span> Sumar x + y y comparar con los términos independientes</div>
+      <div class="option" onclick="answer(10,'D')"><span class="letter">D)</span> Solo verificar en la primera ecuación es suficiente</div>
+    </div>
+    <div class="feedback" id="fb10"></div>
+  </div>
+
+  <!-- SUBMIT -->
+  <div id="submit-area">
+    <button class="btn-submit" onclick="showScore()">Ver mi calificación final</button>
+  </div>
+
+  <!-- SCORE PANEL -->
+  <div id="score-panel">
+    <h2>Resultado Final</h2>
+    <div class="big-score" id="scoreNum">0/10</div>
+    <p id="scorePct"></p>
+    <p class="msg" id="scoreMsg"></p>
+    <button class="btn-restart" onclick="restart()">↺ Volver a intentarlo</button>
+  </div>
+
+</main>
+
+<script>
+const ANSWERS = {
+  1: { correct: 'A', explanation: 'El determinante de | 3 1 / 2 4 | = (3)(4) − (1)(2) = 12 − 2 = 10. Recuerda: diagonal principal menos diagonal secundaria.' },
+  2: { correct: 'A', explanation: 'D se forma con los coeficientes de las variables: | 2 5 / 1 3 | = (2)(3) − (5)(1) = 6 − 5 = 1. El signo y el orden importan.' },
+  3: { correct: 'B', explanation: 'Para Dx se sustituye la columna de x (que era 3 y 1) por los términos independientes (8 y 6), manteniendo la columna de y (2 y 4): | 8 2 / 6 4 |.' },
+  4: { correct: 'B', explanation: 'Dy = | 3 8 / 1 6 | = (3)(6) − (8)(1) = 18 − 8 = 10. Los coeficientes de x se mantienen y los términos independientes reemplazan la columna de y.' },
+  5: { correct: 'B', explanation: 'D = (2)(2) − (3)(1) = 1. Dx = (8)(2) − (3)(5) = 16 − 15 = 1. x = Dx/D = 1/1 = 1. ¡Exactamente 1!' },
+  6: { correct: 'C', explanation: 'Dy = (2)(5) − (8)(1) = 10 − 8 = 2. y = Dy/D = 2/1 = 2. Verifica: 2(1) + 3(2) = 8 ✓ y 1 + 2(2) = 5 ✓.' },
+  7: { correct: 'A', explanation: 'D = (5)(3) − (−1)(2) = 15 + 2 = 17. Dx = (9)(3) − (−1)(4) = 27 + 4 = 34. x = 34/17 = 2. Atención al signo negativo de −y.' },
+  8: { correct: 'B', explanation: 'Cuando D = 0, la Regla de Cramer no puede aplicarse. Las ecuaciones 4x + 8y = 12 y x + 2y = 3 son equivalentes (la primera es 4 veces la segunda), lo que genera infinitas soluciones.' },
+  9: { correct: 'B', explanation: 'x = Dx/D = 200/1 = $200. Ese es el precio de una camisa. Verifica: 2(200) + 3(150) = 400 + 450 = 850 ✓.' },
+  10: { correct: 'B', explanation: 'La verificación correcta consiste en sustituir los valores obtenidos en AMBAS ecuaciones originales. Si los dos lados son iguales en las dos ecuaciones, la solución es correcta. Verificar solo en una no basta.' }
+};
+
+const WRONG_MSG = {
+  1: 'Recuerda la fórmula: multiplicar la diagonal principal y restar la diagonal secundaria. Para | 3 1 / 2 4 |: primero (3)(4) = 12, luego (1)(2) = 2. El resultado es 12 − 2.',
+  2: 'La matriz D se arma solo con los coeficientes de x e y, no con los términos independientes. Para 2x + 5y y x + 3y: D = | 2 5 / 1 3 |. Calcula el determinante.',
+  3: 'Para Dx se toma la columna donde estaba x y se reemplaza con los términos independientes (los números al lado derecho del igual). La columna de y no cambia.',
+  4: 'Para Dy, los términos independientes reemplazan la segunda columna (la de y). La primera columna (coef. de x) permanece igual. Matriz: | 3 8 / 1 6 |.',
+  5: 'Primero calcula D = (2)(2) − (3)(1). Luego Dx con los términos independientes en la primera columna: | 8 3 / 5 2 |. Divide Dx entre D.',
+  6: 'Dy se forma poniendo los términos independientes en la columna de y: | 2 8 / 1 5 | = (2)(5) − (8)(1). Divide entre D para encontrar y.',
+  7: 'Ten cuidado con el signo negativo. El coeficiente de y es −1. D = (5)(3) − (−1)(2). El signo negativo convierte la resta en suma. Revisa el cálculo de Dx.',
+  8: 'Que D = 0 no significa que x o y sean cero. Significa que el método de Cramer no se puede usar y el sistema podría no tener solución única. Las rectas son paralelas o coincidentes.',
+  9: 'x = Dx/D. Ya calculamos Dx = 200 y D = 1. La división es directa. Recuerda que x representa el precio de la camisa.',
+  10: 'Sustituir en una sola ecuación no garantiza la solución: un par (x, y) puede satisfacer la primera ecuación pero no la segunda. La verificación completa exige comprobar en ambas.'
+};
+
+let answered = {};
+let score = 0;
+
+function answer(qNum, selected) {
+  if (answered[qNum]) return;
+  answered[qNum] = selected;
+
+  const card = document.getElementById('q' + qNum);
+  const feedback = document.getElementById('fb' + qNum);
+  const options = card.querySelectorAll('.option');
+  const letters = ['A','B','C','D'];
+  const correct = ANSWERS[qNum].correct;
+
+  options.forEach((opt, i) => {
+    opt.classList.add('disabled');
+    if (letters[i] === correct) opt.classList.add('correct');
+    if (letters[i] === selected && selected !== correct) opt.classList.add('wrong');
+  });
+
+  if (selected === correct) {
+    score++;
+    feedback.className = 'feedback show ok';
+    feedback.innerHTML = '<strong>¡Correcto!</strong> ' + ANSWERS[qNum].explanation;
+  } else {
+    feedback.className = 'feedback show fail';
+    feedback.innerHTML = '<strong>No es correcto.</strong> ' + WRONG_MSG[qNum];
+  }
+
+  card.classList.add('answered');
+  updateProgress();
+
+  if (Object.keys(answered).length === 10) {
+    document.getElementById('submit-area').style.display = 'block';
+    setTimeout(() => {
+      document.getElementById('submit-area').scrollIntoView({ behavior: 'smooth' });
+    }, 300);
+  }
+}
+
+function updateProgress() {
+  const n = Object.keys(answered).length;
+  document.getElementById('progressFill').style.width = (n * 10) + '%';
+  document.getElementById('progressText').textContent = n + ' / 10';
+}
+
+function showScore() {
+  const panel = document.getElementById('score-panel');
+  panel.style.display = 'block';
+  document.getElementById('submit-area').style.display = 'none';
+  document.getElementById('scoreNum').textContent = score + '/10';
+  const pct = score * 10;
+  document.getElementById('scorePct').textContent = pct + '% de respuestas correctas';
+  let msg = '';
+  if (score >= 9) msg = '¡Excelente! Dominas los sistemas por determinantes. Estás listo para el examen.';
+  else if (score >= 7) msg = '¡Muy bien! Repasa los temas donde fallaste y estarás listo.';
+  else if (score >= 5) msg = 'Vas por buen camino. Lee con atención las retroalimentaciones de las incorrectas.';
+  else msg = 'No te desanimes. Repasa el procedimiento de Cramer y vuelve a intentarlo con calma.';
+  document.getElementById('scoreMsg').textContent = msg;
+  panel.scrollIntoView({ behavior: 'smooth' });
+}
+
+function restart() {
+  answered = {};
+  score = 0;
+  updateProgress();
+  for (let i = 1; i <= 10; i++) {
+    const card = document.getElementById('q' + i);
+    const fb = document.getElementById('fb' + i);
+    card.classList.remove('answered');
+    fb.className = 'feedback';
+    fb.innerHTML = '';
+    card.querySelectorAll('.option').forEach(o => {
+      o.classList.remove('correct', 'wrong', 'disabled');
+    });
+  }
+  document.getElementById('score-panel').style.display = 'none';
+  document.getElementById('submit-area').style.display = 'none';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
